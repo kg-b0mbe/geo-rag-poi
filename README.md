@@ -120,15 +120,6 @@ MCP クライアントから `search_places` を呼んだ結果:
 - 中華そば だんだん | japanese_restaurant | score 0.829
 ```
 
-### 環境上の注意 (この VM 特有)
-
-- 外向き通信は認証付きプロキシ経由のみ。DuckDB の httpfs は環境変数の
-  プロキシ URL をパースできないため、`extract.py` 内でプロキシ設定を
-  分解して渡している。また並列 GET で切断されたため、ファイルは逐次処理。
-- Hugging Face の通常ダウンロードが極端に遅かったため、モデルファイルは
-  `models/multilingual-e5-small/` に直接配置し、ローカル読み込みに切り替えた。
-- mcp パッケージは 2.x を使用 (FastMCP は MCPServer に改名されている)。
-
 ## 制限と改善アイデア (正直なところ)
 
 - **同義語辞書が手作業**: カテゴリのカバー範囲が辞書次第。実務ではカテゴリ体系
@@ -148,3 +139,42 @@ MCP クライアントから `search_places` を呼んだ結果:
 - **生成 LLM 未接続**: 回答はテンプレート整形のみ。LLM を接続すれば
   「なぜこの店がおすすめか」の説明文が生成できるが、根拠 POI 以外を
   語らせない制約 (grounding) の設計が別途必要になる。
+
+## 他の生成AIに渡す場合
+
+このリポジトリは、他の生成AI（MCPに対応したもの）にセットアップさせて使うことも想定しています。次の文をそのまま貼れば依頼できます。
+
+```text
+次のリポジトリをセットアップして、MCPサーバーとして接続してください。
+https://github.com/kg-b0mbe/geo-rag-poi
+
+手順はREADMEの「セットアップと実行」に従ってください。
+1. cloneする
+2. python3 -m venv .venv で仮想環境を作り、.venv/bin/pip install -r requirements.txt
+3. .venv/bin/python extract.py でPOIデータを取得する
+4. .venv/bin/python build_index.py で埋め込みインデックスを作る
+5. .venv/bin/python ask.py "周防大島町で海鮮が食べられる店は？" で動作確認する
+6. mcp_server.py をMCPサーバー（stdio）として登録し、search_places ツールが呼べることを確認する
+
+終わったら、search_places で「周防大島町でラーメンが食べたい」を検索した結果を見せてください。
+```
+
+MCPクライアント設定の例（cloneしたフォルダの絶対パスに置き換えて使います。ポイントは、システムのpythonではなく `.venv/bin/python` を指定することと、作業フォルダをリポジトリ直下にすることです）。
+
+```json
+{
+  "mcpServers": {
+    "geo-rag-poi": {
+      "command": "/path/to/geo-rag-poi/.venv/bin/python",
+      "args": ["/path/to/geo-rag-poi/mcp_server.py"],
+      "cwd": "/path/to/geo-rag-poi"
+    }
+  }
+}
+```
+
+Windowsの場合は `.venv\Scripts\python.exe` に読み替えてください。
+
+## ライセンス
+
+MIT License（LICENSE ファイル参照）。POIデータは Overture Maps のオープンデータを利用しています。
