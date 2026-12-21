@@ -1,0 +1,12 @@
+# 直接依存 (バージョン固定)。torch / transformers 等は sentence-transformers の依存として入る。
+duckdb==2.0.1
+overturemaps==2.1.2
+numpy==2.5.5
+sentence-transformers==6.3.0
+mcp==2.3.0
+
+# 注意:
+# - torch は PyPI 版だと CUDA 用ライブラリ一式 (数 GB) が付いてくる。
+#   CPU だけの環境では https://download.pytorch.org/whl/cpu の CPU 版 torch で十分。
+# - 埋め込みモデル intfloat/multilingual-e5-small は初回実行時に
+#   Hugging Face からダウンロードされる (このリポジトリでは models/ に配置済み)。

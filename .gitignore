@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+models/
+data/pois.duckdb
+data/embeddings.npy
+data/index_meta.json
